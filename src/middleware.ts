@@ -68,8 +68,8 @@ export const middleware = clerkMiddleware(
 export default middleware;
 
 export const config = {
-  matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    "/(api|trpc)(.*)",
-  ],
+  // Clerk is an administrator-only dependency. Keeping it off student and
+  // Classroom routes avoids third-party-cookie and origin checks in Google
+  // Classroom iframes.
+  matcher: ["/admin/:path*"],
 };
