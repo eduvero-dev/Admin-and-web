@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  classroomAttachmentPath,
+  classroomAttachmentSubmissionPath,
   classroomAttachmentsPath,
   classroomContextPath,
   classroomItemBasePath,
@@ -13,6 +15,23 @@ describe("Classroom REST paths", () => {
   ] as const)("maps %s to the matching Google resource", (itemType, segment) => {
     expect(classroomItemBasePath("course / 1", "item / 2", itemType)).toBe(
       `/v1/courses/course%20%2F%201/${segment}/item%20%2F%202`,
+    );
+  });
+
+  it("builds attachment and submission paths for review and grade passback", () => {
+    expect(classroomAttachmentPath("course / 1", "item / 2", "attachment / 3")).toBe(
+      "/v1/courses/course%20%2F%201/courseWork/item%20%2F%202/addOnAttachments/attachment%20%2F%203",
+    );
+    expect(
+      classroomAttachmentSubmissionPath(
+        "course / 1",
+        "item / 2",
+        "attachment / 3",
+        "submission / 4",
+        "pointsEarned",
+      ),
+    ).toBe(
+      "/v1/courses/course%20%2F%201/courseWork/item%20%2F%202/addOnAttachments/attachment%20%2F%203/studentSubmissions/submission%20%2F%204?updateMask=pointsEarned",
     );
   });
 

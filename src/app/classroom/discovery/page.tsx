@@ -7,12 +7,19 @@ import {
   ClassroomShell,
   ClassroomStatus,
 } from "@/components/classroom/ClassroomShell";
-import { getAssessmentByCode } from "@/lib/api";
-import type { Assessment } from "@/lib/types";
+
+interface ClassroomAssessmentLookup {
+  code: string;
+  title: string;
+  status: string;
+  opensAt: string | null;
+  expiresAt: string;
+  durationMinutes: number | null;
+}
 
 function DiscoveryContent() {
   const [code, setCode] = useState("");
-  const [assessment, setAssessment] = useState<Assessment | null>(null);
+  const [assessment, setAssessment] = useState<ClassroomAssessmentLookup | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState("");
@@ -33,10 +40,24 @@ function DiscoveryContent() {
           setError("");
           setCreated("");
           try {
-            setAssessment(await getAssessmentByCode(code.trim().toUpperCase()));
-          } catch {
+            const response = await fetch("/api/classroom/assessments/lookup", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                ...launch,
+                assessmentCode: code.trim().toUpperCase(),
+              }),
+            });
+            const body = await response.json();
+            if (!response.ok) throw new Error(body.error || "Assessment unavailable.");
+            setAssessment(body as ClassroomAssessmentLookup);
+          } catch (lookupError) {
             setAssessment(null);
-            setError("No active Eduvero assessment was found for that access code.");
+            setError(
+              lookupError instanceof Error
+                ? lookupError.message
+                : "No active Eduvero assessment was found for that access code.",
+            );
           } finally {
             setLoading(false);
           }
@@ -105,7 +126,10 @@ function DiscoveryContent() {
                   {assessment && (
                     <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-5">
                       <h2 className="font-bold">{assessment.title}</h2>
-                      <p className="mt-1 text-sm text-white/50">{assessment.questions.length} questions</p>
+                      <p className="mt-1 text-sm text-white/50">
+                        {assessment.status === "scheduled" ? "Scheduled" : "Open"}
+                        {assessment.durationMinutes ? ` · ${assessment.durationMinutes} minutes` : ""}
+                      </p>
                       <button
                         type="button"
                         onClick={createAttachment}

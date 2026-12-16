@@ -50,7 +50,7 @@ describe("Classroom student launch validation", () => {
     }, context)).toThrow("does not match");
   });
 
-  it("builds a same-origin external attempt URL", () => {
+  it("builds a same-origin in-iframe attempt URL", () => {
     const url = new URL(buildClassroomAttemptUrl("https://app.eduvero.com", "signed.token"));
     expect(url.origin).toBe("https://app.eduvero.com");
     expect(url.pathname).toBe("/classroom/attempt");

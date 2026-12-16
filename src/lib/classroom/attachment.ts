@@ -6,6 +6,7 @@ export interface AddOnAttachmentInput {
 
 export interface AddOnAttachmentBody {
   title: string;
+  maxPoints: number;
   teacherViewUri: { uri: string };
   studentViewUri: { uri: string };
   studentWorkReviewUri: { uri: string };
@@ -27,6 +28,7 @@ export function buildAddOnAttachment({
   const normalizedOrigin = origin.replace(/\/+$/, "");
   return {
     title: normalizedTitle,
+    maxPoints: 100,
     teacherViewUri: { uri: `${normalizedOrigin}/classroom/teacher?${viewQuery}` },
     studentViewUri: { uri: `${normalizedOrigin}/classroom/student?${viewQuery}` },
     studentWorkReviewUri: { uri: `${normalizedOrigin}/classroom/review?${viewQuery}` },

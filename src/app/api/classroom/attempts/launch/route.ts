@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchAssessmentForScoring, getApiBase } from "@/lib/assessment-scoring";
 import { getClassroomAppOrigin, getClassroomServerConfig } from "@/lib/classroom/config";
 import {
   ClassroomGoogleError,
@@ -13,6 +12,10 @@ import {
   validateClassroomStudentLaunch,
   type ClassroomStudentLaunchRequest,
 } from "@/lib/classroom/student-launch";
+import {
+  ClassroomStudentBackendError,
+  fetchClassroomAccessCodeMetadata,
+} from "@/lib/classroom/student-backend";
 import type { ClassroomAddOnContext } from "@/lib/classroom/types";
 
 export async function POST(request: NextRequest) {
@@ -54,14 +57,11 @@ export async function POST(request: NextRequest) {
     );
     const launch = validateClassroomStudentLaunch(body, context);
 
-    const assessment = await fetchAssessmentForScoring(
-      getApiBase(),
-      launch.assessmentCode,
-    );
-    if (!assessment) {
+    const metadata = await fetchClassroomAccessCodeMetadata(launch.assessmentCode);
+    if (!["open", "scheduled"].includes(metadata.status)) {
       return NextResponse.json(
-        { error: "The linked Eduvero assessment is unavailable." },
-        { status: 404 },
+        { error: "The linked Eduvero assessment is no longer available." },
+        { status: 409 },
       );
     }
 
@@ -83,7 +83,8 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     const status =
-      error instanceof ClassroomGoogleError && error.status < 500
+      (error instanceof ClassroomGoogleError || error instanceof ClassroomStudentBackendError) &&
+      error.status < 500
         ? error.status
         : 502;
     return NextResponse.json(

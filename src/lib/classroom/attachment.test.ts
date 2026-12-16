@@ -11,6 +11,7 @@ describe("buildAddOnAttachment", () => {
       }),
     ).toEqual({
       title: "Fractions check",
+      maxPoints: 100,
       teacherViewUri: {
         uri: "https://app.eduvero.com/classroom/teacher?assessmentCode=AB+12",
       },

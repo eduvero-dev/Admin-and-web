@@ -35,3 +35,23 @@ export function classroomAttachmentsPath(
   const search = new URLSearchParams({ addOnToken });
   return `${classroomItemBasePath(courseId, itemId, itemType)}/addOnAttachments?${search}`;
 }
+
+export function classroomAttachmentPath(
+  courseId: string,
+  itemId: string,
+  attachmentId: string,
+): string {
+  return `${classroomItemBasePath(courseId, itemId, "courseWork")}/addOnAttachments/${encodeURIComponent(attachmentId)}`;
+}
+
+export function classroomAttachmentSubmissionPath(
+  courseId: string,
+  itemId: string,
+  attachmentId: string,
+  submissionId: string,
+  updateMask?: string,
+): string {
+  const base = `${classroomAttachmentPath(courseId, itemId, attachmentId)}/studentSubmissions/${encodeURIComponent(submissionId)}`;
+  if (!updateMask) return base;
+  return `${base}?${new URLSearchParams({ updateMask })}`;
+}

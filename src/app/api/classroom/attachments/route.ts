@@ -11,9 +11,9 @@ import {
 } from "@/lib/classroom/paths";
 import { isClassroomItemType, type ClassroomAddOnContext, type ClassroomAttachment } from "@/lib/classroom/types";
 import {
-  fetchAssessmentForScoring,
-  getApiBase,
-} from "@/lib/assessment-scoring";
+  ClassroomStudentBackendError,
+  fetchClassroomAccessCodeMetadata,
+} from "@/lib/classroom/student-backend";
 
 interface CreateAttachmentRequest {
   courseId?: string;
@@ -64,14 +64,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const assessment = await fetchAssessmentForScoring(getApiBase(), assessmentCode);
-    const title = typeof assessment?.title === "string" ? assessment.title.trim() : "";
-    if (!title || title.length > 1000) {
+    const metadata = await fetchClassroomAccessCodeMetadata(assessmentCode);
+    if (!["open", "scheduled"].includes(metadata.status)) {
       return NextResponse.json(
-        { error: "The selected Eduvero assessment is unavailable." },
-        { status: 404 },
+        { error: "This Eduvero assessment administration is no longer available." },
+        { status: 409 },
       );
     }
+    const title = (metadata.title || `Eduvero assessment ${assessmentCode}`).slice(0, 1000);
 
     const attachmentBody = buildAddOnAttachment({
       origin: appOrigin,
@@ -87,9 +87,11 @@ export async function POST(request: NextRequest) {
       headers: { "Cache-Control": "no-store, private" },
     });
   } catch (error) {
-    const status = error instanceof ClassroomGoogleError && error.status < 500
-      ? error.status
-      : 502;
+    const status =
+      (error instanceof ClassroomGoogleError || error instanceof ClassroomStudentBackendError) &&
+      error.status < 500
+        ? error.status
+        : 502;
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Unable to create the Classroom attachment." },
       { status, headers: { "Cache-Control": "no-store, private" } },
