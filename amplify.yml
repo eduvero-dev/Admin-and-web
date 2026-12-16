@@ -6,7 +6,7 @@ frontend:
         - npm ci
     build:
       commands:
-        - env | grep -E '^(NEXT_PUBLIC_|CLERK_SECRET_KEY=|CLERK_JWKS_URL=|CLERK_ISSUER=|PAYMENTS_API_URL=)' >> .env.production || true
+        - env | grep -E '^(NEXT_PUBLIC_|CLERK_SECRET_KEY=|CLERK_JWKS_URL=|CLERK_ISSUER=|PAYMENTS_API_URL=|GOOGLE_CLASSROOM_CLIENT_ID=|GOOGLE_CLASSROOM_CLIENT_SECRET=|GOOGLE_CLASSROOM_REDIRECT_URI=|CLASSROOM_APP_ORIGIN=|CLASSROOM_SESSION_SECRET=)' >> .env.production || true
         - npm run build
   artifacts:
     baseDirectory: .next
